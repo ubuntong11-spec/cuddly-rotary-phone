@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<!-- saved from url=(0079)file:///C:/Users/user/Downloads/Telegram%20Desktop/efms_dashboard_v6%20(2).html -->
+<html lang="km"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EFMS Dashboard v6.0 - Rok Primary School</title>
+<link href="./EFMS Dashboard v6.0 - Rok Primary School_files/bootstrap.min.css" rel="stylesheet">
+<link href="./EFMS Dashboard v6.0 - Rok Primary School_files/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+  body{font-family:"Noto Sans Khmer",Arial,Helvetica,sans-serif;background:#f5f6f8}
+  .container{max-width:1200px;margin:18px auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+  h2,h4{text-align:center}
+  .summary{font-weight:600;margin-top:8px}
+  .frozen-box{background:#fff8e1;border:1px solid #ffe082;padding:8px;margin-bottom:10px;border-radius:6px}
+  .chart-card{padding:12px;border-radius:8px;background:#ffffff;border:1px solid #e9ecef}
+  textarea.form-control {font-family: inherit;}
+  .modal-lg {max-width:1100px;}
+  table.dataTable tbody tr.selected {background-color:#d1ecf1 !important;}
+  .frozen-row {opacity:0.8; background:#fff3cd !important;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>EFMS Dashboard v6.0 — Rok Primary School 🇰🇭</h2>
+
+  <!-- School Information -->
+  <h4 class="mt-3">🏫 School Information (Pre-filled)</h4>
+  <form id="schoolForm" class="row g-3 mb-3">
+    <div class="col-md-3">
+      <label class="form-label">ឆ្នាំថវិកា</label>
+      <select id="year" class="form-select"><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">រាជធានី/ខេត្ត</label>
+      <select id="province" class="form-select">
+        <option value="">-- ជ្រើសរើសខេត្ត --</option>
+        <option value="Banteay Meanchey" selected="">ខេត្តបន្ទាយមានជ័យ</option>
+        <option value="Phnom Penh">រាជធានីភ្នំពេញ</option>
+        <option value="Siem Reap">ខេត្តសៀមរាប</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">ក្រុង/ស្រុក/ខណ្ឌ</label>
+      <select id="district" class="form-select">
+        <option value="">-- ជ្រើសរើសស្រុក --</option>
+        <option value="Phnom Srok" selected="">ស្រុកភ្នំស្រុក</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">ឃុំ/សង្កាត់</label>
+      <select id="commune" class="form-select">
+        <option value="">-- ជ្រើសរើសឃុំ --</option>
+        <option value="Spean Sreng" selected="">ស្ពានស្រែង</option>
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">ឈ្មោះសាលា</label>
+      <select id="school" class="form-select">
+        <option value="">-- ជ្រើសរើសសាលា --</option>
+        <option value="Rok Primary School" selected="">សាលាបឋមសិក្សា រោគ</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">លេខកូដភូមិសាស្រ្ត</label>
+      <input id="geoCode" class="form-control" value="010304">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">លេខកូដសាលា</label>
+      <input id="schoolCode" class="form-control" value="01030401017">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">ប្រភេទសាលា</label>
+      <input id="schoolType" class="form-control" value="សាលាបឋមសិក្សា">
+    </div>
+
+    <div class="col-md-12">
+      <label class="form-label">សកម្មភាព</label>
+      <input id="activity" class="form-control" value="ការពង្រឹងគុណភាព និងប្រសិទ្ធភាពនៃការអប់រំនៅបឋមសិក្សា">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">ចំនួនសិស្សបឋមសិក្សា</label>
+      <input id="students" class="form-control" value="235">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">ចំនួនសិស្សស្រីបឋមសិក្សា</label>
+      <input id="studentsFemale" class="form-control" value="97">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">មានមត្តេយ្យ?</label>
+      <select id="hasPreSchool" class="form-select"><option value="មាន" selected="">មាន</option><option value="ទេ">ទេ</option></select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">ចំនួនសិស្សមត្តេយ្យសិក្សា</label>
+      <input id="preStudents" class="form-control" value="60">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">ចំនួនសិស្សស្រីមត្តេយ្យសិក្សា</label>
+      <input id="preStudentsFemale" class="form-control" value="38">
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">ហេរញ្ញិក / Admin</label>
+      <input id="accountant" class="form-control" value="អ៊ុន ប៊ុនទុង">
+    </div>
+
+    <div class="col-12">
+      <button id="saveSchoolBtn" class="btn btn-primary w-100" type="button">រក្សាទុក School Info</button>
+    </div>
+  </form>
+
+  <!-- Actions -->
+  <div class="d-flex gap-2 my-3">
+    <div>
+      <button id="openInputPaste" class="btn btn-outline-primary btn-sm">Paste / Import Input</button>
+      <button id="exportInputBtn" class="btn btn-success btn-sm">Export Input CSV</button>
+    </div>
+    <div>
+      <button id="openOutputPaste" class="btn btn-outline-primary btn-sm">Paste / Import Output</button>
+      <button id="exportOutputBtn" class="btn btn-success btn-sm">Export Output CSV</button>
+    </div>
+    <div class="ms-auto">
+      <button id="previewAllBtn" class="btn btn-secondary btn-sm">Preview Summary</button>
+    </div>
+  </div>
+
+  <!-- Frozen rows display -->
+  <div id="frozenInputBox" class="frozen-box" style="display:none">
+    <strong>Frozen Input Rows:</strong>
+    <div id="frozenInputList"></div>
+    <div class="mt-2"><button id="unfreezeInputBtn" class="btn btn-sm btn-outline-warning">Unfreeze All Input</button></div>
+  </div>
+  <div id="frozenOutputBox" class="frozen-box" style="display:none">
+    <strong>Frozen Output Rows:</strong>
+    <div id="frozenOutputList"></div>
+    <div class="mt-2"><button id="unfreezeOutputBtn" class="btn btn-sm btn-outline-warning">Unfreeze All Output</button></div>
+  </div>
+
+  <!-- Input Table -->
+  <h4 class="mt-3">📥 Material Input</h4>
+  <div id="inputTable_wrapper" class="dataTables_wrapper dt-bootstrap5 no-footer"><div class="row"><div class="col-sm-12 col-md-6"><div class="dataTables_length" id="inputTable_length"><label>Show <select name="inputTable_length" aria-controls="inputTable" class="form-select form-select-sm"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select> entries</label></div></div><div class="col-sm-12 col-md-6"><div id="inputTable_filter" class="dataTables_filter"><label>Search:<input type="search" class="form-control form-control-sm" placeholder="" aria-controls="inputTable"></label></div></div></div><div class="row dt-row"><div class="col-sm-12"><table id="inputTable" class="table table-striped table-bordered display dataTable no-footer" style="width: 100%;" aria-describedby="inputTable_info">
+    <thead class="table-dark">
+      <tr><th class="sorting_disabled" rowspan="1" colspan="1" aria-label="" style="width: 30.4px;"></th><th class="sorting sorting_asc" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ល.រ: activate to sort column descending" aria-sort="ascending" style="width: 26.2px;">ល.រ</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ឈ្មោះសម្ភារៈ: activate to sort column ascending" style="width: 46.2px;">ឈ្មោះសម្ភារៈ</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ប្រភេទ: activate to sort column ascending" style="width: 51.2px;">ប្រភេទ</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ឯកតា: activate to sort column ascending" style="width: 45.2px;">ឯកតា</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ចំនួនតាមសក្ខីបត្រ: activate to sort column ascending" style="width: 62.2px;">ចំនួនតាមសក្ខីបត្រ</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ចំនួនបញ្ចូលពិត: activate to sort column ascending" style="width: 46.2px;">ចំនួនបញ្ចូលពិត</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="ថ្លៃឯកតា: activate to sort column ascending" style="width: 45.2px;">ថ្លៃឯកតា</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="សរុបទឹកប្រាក់: activate to sort column ascending" style="width: 38.2px;">សរុបទឹកប្រាក់</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="លេខប័ណ្ណ: activate to sort column ascending" style="width: 37.2px;">លេខប័ណ្ណ</th><th class="sorting" tabindex="0" aria-controls="inputTable" rowspan="1" colspan="1" aria-label="កាលបរិច្ឆេទ: activate to sort column ascending" style="width: 52.2px;">កាលបរិច្ឆេទ</th><th class="sorting_disabled" rowspan="1" colspan="1" aria-label="Actions" style="width: 73.2px;">Actions</th></tr>
+    </thead>
+    <tbody><tr class="odd"><td></td><td class="sorting_1">1</td><td>សម្ភារៈ A</td><td>ចំណាយ</td><td>pcs</td><td>100</td><td>100</td><td>500</td><td>50000</td><td>INV001</td><td>2025-01-10</td><td><button class="btn btn-sm btn-success approve-btn">Approve</button> <button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button></td></tr><tr class="even"><td></td><td class="sorting_1">2</td><td>សម្ភារៈ B</td><td>សម្ភារៈ</td><td>pack</td><td>50</td><td>50</td><td>1200</td><td>60000</td><td>INV002</td><td>2025-02-15</td><td><button class="btn btn-sm btn-success approve-btn">Approve</button> <button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button></td></tr></tbody>
+  </table></div></div><div class="row"><div class="col-sm-12 col-md-5"><div class="dataTables_info" id="inputTable_info" role="status" aria-live="polite">Showing 1 to 2 of 2 entries</div></div><div class="col-sm-12 col-md-7"><div class="dataTables_paginate paging_simple_numbers" id="inputTable_paginate"><ul class="pagination"><li class="paginate_button page-item previous disabled" id="inputTable_previous"><a aria-controls="inputTable" aria-disabled="true" role="link" data-dt-idx="previous" tabindex="-1" class="page-link">Previous</a></li><li class="paginate_button page-item active"><a href="file:///C:/Users/user/Downloads/Telegram%20Desktop/efms_dashboard_v6%20(2).html#" aria-controls="inputTable" role="link" aria-current="page" data-dt-idx="0" tabindex="0" class="page-link">1</a></li><li class="paginate_button page-item next disabled" id="inputTable_next"><a aria-controls="inputTable" aria-disabled="true" role="link" data-dt-idx="next" tabindex="-1" class="page-link">Next</a></li></ul></div></div></div></div>
+  <div id="inputSummary" class="summary">Input — ចំនួនសរុប: 150 | ទឹកប្រាក់សរុប: 110000 (មួយសែន មួយម៉ឺន)</div>
+
+  <!-- Output Table -->
+  <h4 class="mt-4">📤 Material Output</h4>
+  <div id="outputTable_wrapper" class="dataTables_wrapper dt-bootstrap5 no-footer"><div class="row"><div class="col-sm-12 col-md-6"><div class="dataTables_length" id="outputTable_length"><label>Show <select name="outputTable_length" aria-controls="outputTable" class="form-select form-select-sm"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select> entries</label></div></div><div class="col-sm-12 col-md-6"><div id="outputTable_filter" class="dataTables_filter"><label>Search:<input type="search" class="form-control form-control-sm" placeholder="" aria-controls="outputTable"></label></div></div></div><div class="row dt-row"><div class="col-sm-12"><table id="outputTable" class="table table-striped table-bordered display dataTable no-footer" style="width: 100%;" aria-describedby="outputTable_info">
+    <thead class="table-dark">
+      <tr><th class="sorting_disabled" rowspan="1" colspan="1" aria-label="" style="width: 30.4px;"></th><th class="sorting sorting_asc" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="ល.រ: activate to sort column descending" aria-sort="ascending" style="width: 26.2px;">ល.រ</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="បរិយាយ: activate to sort column ascending" style="width: 58.2px;">បរិយាយ</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="ឯកតា: activate to sort column ascending" style="width: 45.2px;">ឯកតា</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="ស្តុក: activate to sort column ascending" style="width: 29.2px;">ស្តុក</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="ចំនួនស្នើ: activate to sort column ascending" style="width: 48.2px;">ចំនួនស្នើ</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="ចំនួនបញ្ចេញ: activate to sort column ascending" style="width: 66.2px;">ចំនួនបញ្ចេញ</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="តម្លៃរាយ: activate to sort column ascending" style="width: 44.2px;">តម្លៃរាយ</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="តម្លៃសរុប: activate to sort column ascending" style="width: 48.2px;">តម្លៃសរុប</th><th class="sorting" tabindex="0" aria-controls="outputTable" rowspan="1" colspan="1" aria-label="លេខប័ណ្ណ: activate to sort column ascending" style="width: 53.2px;">លេខប័ណ្ណ</th><th class="sorting_disabled" rowspan="1" colspan="1" aria-label="កាលបរិច្ឆេទ" style="width: 65.2px;">កាលបរិច្ឆេទ</th><th rowspan="1" colspan="1">Actions</th></tr>
+    </thead>
+    <tbody><tr class="odd"><td></td><td class="sorting_1">1</td><td>សម្ភារៈ A</td><td>pcs</td><td>100</td><td>20</td><td>20</td><td>500</td><td>10000</td><td>OUT001</td><td>2025-03-05</td></tr></tbody>
+  </table></div></div><div class="row"><div class="col-sm-12 col-md-5"><div class="dataTables_info" id="outputTable_info" role="status" aria-live="polite">Showing 1 to 1 of 1 entries</div></div><div class="col-sm-12 col-md-7"><div class="dataTables_paginate paging_simple_numbers" id="outputTable_paginate"><ul class="pagination"><li class="paginate_button page-item previous disabled" id="outputTable_previous"><a aria-controls="outputTable" aria-disabled="true" role="link" data-dt-idx="previous" tabindex="-1" class="page-link">Previous</a></li><li class="paginate_button page-item active"><a href="file:///C:/Users/user/Downloads/Telegram%20Desktop/efms_dashboard_v6%20(2).html#" aria-controls="outputTable" role="link" aria-current="page" data-dt-idx="0" tabindex="0" class="page-link">1</a></li><li class="paginate_button page-item next disabled" id="outputTable_next"><a aria-controls="outputTable" aria-disabled="true" role="link" data-dt-idx="next" tabindex="-1" class="page-link">Next</a></li></ul></div></div></div></div>
+  <div id="outputSummary" class="summary mb-4">Output — ចំនួនសរុប: 20 | ទឹកប្រាក់សរុប: 10000 (មួយម៉ឺន)</div>
+
+  <!-- Charts -->
+  <div class="row g-3">
+    <div class="col-md-12 chart-card mb-3">
+      <h5 class="mb-2">Combined Charts</h5>
+      <canvas id="combinedChart" height="140"></canvas>
+    </div>
+    <div class="col-md-6 chart-card">
+      <h6>Counts by Type (Input)</h6>
+      <canvas id="typeChart" height="140"></canvas>
+    </div>
+    <div class="col-md-6 chart-card">
+      <h6>Total Budget by Year (Input)</h6>
+      <canvas id="budgetChart" height="140"></canvas>
+    </div>
+  </div>
+
+  <div class="mt-3 mb-4 d-flex gap-2">
+    <button id="freezeSelectedInput" class="btn btn-warning btn-sm">Freeze Selected (Input)</button>
+    <button id="freezeSelectedOutput" class="btn btn-warning btn-sm">Freeze Selected (Output)</button>
+    <button id="generateCharts" class="btn btn-primary btn-sm ms-auto">Generate Charts</button>
+    <button id="downloadChartsData" class="btn btn-success btn-sm">Export Chart Data CSV</button>
+  </div>
+
+</div>
+
+<!-- Paste / Preview Modal -->
+<div class="modal fade" id="pasteModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="pasteModalTitle" class="modal-title">Paste / Import Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>ចម្លង (Copy) ពី Excel/Google Sheets → Paste ទៅខាងក្រោម (support tabs or commas). សូម Preview មុន Save.</p>
+        <textarea id="pasteArea" class="form-control mb-2" rows="6" placeholder="Paste rows here (tab or comma separated)"></textarea>
+        <div class="mb-2">
+          <button id="parsePasteBtn" class="btn btn-primary">Preview Paste</button>
+          <button id="clearPasteBtn" class="btn btn-outline-secondary">Clear</button>
+        </div>
+
+        <hr>
+        <h6>Preview</h6>
+        <div class="table-responsive">
+          <table id="previewTable" class="table table-sm table-bordered">
+            <thead id="previewHead"></thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+          <button id="savePreviewBtn" class="btn btn-success">Save to Table</button>
+          <button id="deleteSelectedPreviewBtn" class="btn btn-danger">Delete Selected Preview Rows</button>
+        </div>
+        <div id="previewSummary" class="summary mt-2"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal fade" id="quickModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Quick Add Input Row</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input id="qName" class="form-control mb-2" placeholder="ឈ្មោះសម្ភារៈ">
+    <input id="qType" class="form-control mb-2" placeholder="ប្រភេទ">
+    <div class="d-flex gap-2">
+      <input id="qQty" class="form-control" placeholder="ចំនួន" type="number">
+      <input id="qPrice" class="form-control" placeholder="ថ្លៃឯកតា" type="number">
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button id="addQuickBtn" class="btn btn-primary">Add</button>
+    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+  </div>
+</div></div></div>
+
+<!-- libs -->
+<script src="./EFMS Dashboard v6.0 - Rok Primary School_files/bootstrap.bundle.min.js.download"></script>
+<script src="./EFMS Dashboard v6.0 - Rok Primary School_files/jquery-3.7.1.min.js.download"></script>
+<script src="./EFMS Dashboard v6.0 - Rok Primary School_files/jquery.dataTables.min.js.download"></script>
+<script src="./EFMS Dashboard v6.0 - Rok Primary School_files/dataTables.bootstrap5.min.js.download"></script>
+<script src="./EFMS Dashboard v6.0 - Rok Primary School_files/chart.umd.min.js.download"></script>
+
+<script>
+/* Utilities */
+function sanitizeCell(s){ if(s==null) return ''; return String(s).trim().replace(/,/g,''); }
+function toKhmerWords(num){
+  if(isNaN(num)) return '';
+  num=Math.floor(Math.abs(num));
+  if(num===0) return 'សូន្យ';
+  const n=['សូន្យ','មួយ','ពីរ','បី','បួន','ប្រាំ','ប្រាំមួយ','ប្រាំពីរ','ប្រាំបី','ប្រាំបួន'];
+  const u=['','ដប់','រយ','ពាន់','ម៉ឺន','សែន','លាន'];
+  let s=String(num), out='';
+  for(let i=0;i<s.length;i++){
+    const d=parseInt(s[i]); const pos=s.length-i-1;
+    if(d>0) out += n[d] + (u[pos] ? u[pos]+' ' : ' ');
+  }
+  return out.trim();
+}
+
+/* Init year select */
+(function(){ const sel=document.getElementById('year'); for(let y=2025;y<=2030;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o);} })();
+
+/* DataTables */
+const inputDT = $('#inputTable').DataTable({
+  columns: [
+    {data:null, orderable:false, searchable:false, width:'30px', defaultContent:''},
+    null,null,null,null,null,null,null,null,null,null,
+    {orderable:false}
+  ],
+  order:[[1,'asc']]
+});
+const outputDT = $('#outputTable').DataTable({
+  columns: [
+    {data:null, orderable:false, searchable:false, width:'30px', defaultContent:''},
+    null,null,null,null,null,null,null,null,null,
+    {orderable:false}
+  ],
+  order:[[1,'asc']]
+});
+
+/* Helper: update main summaries */
+function updateSummary(){
+  let totalQty=0, totalAmt=0;
+  inputDT.rows().every(function(){ const d=this.data(); totalQty += parseFloat(d[6]||0); totalAmt += parseFloat(d[8]||0); });
+  $('#inputSummary').html(`Input — ចំនួនសរុប: ${totalQty} | ទឹកប្រាក់សរុប: ${totalAmt} (${toKhmerWords(totalAmt)})`);
+  let oQty=0, oAmt=0;
+  outputDT.rows().every(function(){ const d=this.data(); oQty += parseFloat(d[6]||0); oAmt += parseFloat(d[8]||0); });
+  $('#outputSummary').html(`Output — ចំនួនសរុប: ${oQty} | ទឹកប្រាក់សរុប: ${oAmt} (${toKhmerWords(oAmt)})`);
+}
+
+/* Paste/Preview modal logic */
+let currentMode='input';
+const pasteModal = new bootstrap.Modal(document.getElementById('pasteModal'));
+$('#openInputPaste').on('click', function(){ currentMode='input'; $('#pasteModalTitle').text('Paste / Import Preview — Input'); $('#pasteArea').val(''); $('#previewHead').empty(); $('#previewBody').empty(); $('#previewSummary').text(''); pasteModal.show(); });
+$('#openOutputPaste').on('click', function(){ currentMode='output'; $('#pasteModalTitle').text('Paste / Import Preview — Output'); $('#pasteArea').val(''); $('#previewHead').empty(); $('#previewBody').empty(); $('#previewSummary').text(''); pasteModal.show(); });
+
+$('#clearPasteBtn').on('click', function(){ $('#pasteArea').val(''); $('#previewHead').empty(); $('#previewBody').empty(); $('#previewSummary').text(''); });
+
+$('#parsePasteBtn').on('click', function(){
+  const raw = $('#pasteArea').val().trim();
+  if(!raw){ alert('សូម Paste data មុន Save'); return; }
+  const lines = raw.split(/\r?\n/).filter(l=>l.trim());
+  const delim = lines[0].includes('\t') ? '\t' : ',';
+  const rows = lines.map(l => l.split(delim).map(c => sanitizeCell(c)));
+  let expected = currentMode==='input' ? ['ល.រ','ឈ្មោះសម្ភារៈ','ប្រភេទ','ឯកតា','ចំនួនតាមសក្ខីបត្រ','ចំនួនបញ្ចូលពិត','ថ្លៃឯកតា','សរុបទឹកប្រាក់','លេខប័ណ្ណ','កាលបរិច្ឆេទ','បានទទួលពី','ប្រភេទសក្ខីបត្រដើម','លេខសក្ខីបត្រ','កាលបរិច្ឆេទវិក្កយបត្រ','អ្នកបញ្ចូល'] : ['ល.រ','បរិយាយ','ឯកតា','ចំនួននៅក្នុងស្តុក','ចំនួនស្នើ','ចំនួនបញ្ចេញ','តម្លៃរាយ','តម្លៃសរុប','លេខប័ណ្ណ','កាលបរិច្ឆេទ','ឈ្មោះ និងផ្នែកប្រើប្រាស់','មុខសញ្ញាប្រើប្រាស់','យោងប័ណ្ណបញ្ចូល'];
+  $('#previewHead').html('<tr>' + expected.map(h=>`<th>${h}</th>`).join('') + '<th>Select</th></tr>');
+  $('#previewBody').empty();
+  rows.forEach((r, idx)=>{
+    const norm = [];
+    for(let i=0;i<expected.length;i++) norm.push(sanitizeCell(r[i]||''));
+    if(currentMode==='input'){ const qtyReal=parseFloat(norm[5]||0); const unit=parseFloat(norm[6]||0); norm[7] = (qtyReal && unit) ? qtyReal*unit : norm[7]||''; }
+    else { const qout=parseFloat(norm[5]||0); const price=parseFloat(norm[6]||0); norm[7] = (qout && price) ? qout*price : norm[7]||''; }
+    const tr = $('<tr></tr>');
+    norm.forEach(c=>tr.append(`<td>${c}</td>`));
+    tr.append(`<td><input type="checkbox" class="preview-select" data-idx="${idx}"></td>`);
+    $('#previewBody').append(tr);
+  });
+  updatePreviewSummary(rows, expected, '#previewSummary');
+});
+
+/* Delete selected preview */
+$('#deleteSelectedPreviewBtn').on('click', function(){
+  const checked = $('#previewBody .preview-select:checked');
+  if(!checked.length){ alert('សូមជ្រើសរើសសម្រាប់លុប'); return; }
+  checked.each(function(){ $(this).closest('tr').remove(); });
+  const remaining = [];
+  $('#previewBody tr').each(function(){ const row = $(this).find('td').not(':last').map(function(){ return $(this).text(); }).get(); remaining.push(row); });
+  updatePreviewSummary(remaining, null, '#previewSummary');
+});
+
+/* Save preview to main table */
+$('#savePreviewBtn').on('click', function(){
+  const rows = [];
+  $('#previewBody tr').each(function(){ const cells = $(this).find('td').not(':last').map(function(){ return $(this).text(); }).get(); rows.push(cells); });
+  if(!rows.length){ alert('No preview rows to save'); return; }
+  if(currentMode==='input'){
+    rows.forEach(r=>{
+      const idx = inputDT.rows().count() + 1;
+      const rowData = ['', idx, r[1]||'', r[2]||'', r[3]||'', r[4]||0, r[5]||0, r[6]||0, r[7]||0, r[8]||'', r[9]||'', `<button class="btn btn-sm btn-success approve-btn">Approve</button> <button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button>`];
+      inputDT.row.add(rowData);
+    });
+    inputDT.draw(false);
+    updateSummary();
+  } else {
+    rows.forEach(r=>{
+      const name = r[1]||'';
+      const stock = getStockQtyFromInput(name);
+      const idx = outputDT.rows().count() + 1;
+      const qtyReq = r[4]||0;
+      const qtyOut = r[5]||qtyReq;
+      const unitPrice = r[6]||0;
+      const total = parseFloat(qtyOut||0) * parseFloat(unitPrice||0);
+      const rowData = ['', idx, name, r[2]||'', stock, qtyReq, qtyOut, unitPrice, total, r[8]||'', r[9]||'', r[10]||'', r[11]||'', `<button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button>`];
+      outputDT.row.add(rowData);
+    });
+    outputDT.draw(false);
+    updateSummary();
+  }
+  pasteModal.hide();
+});
+
+/* get stock from input table */
+function getStockQtyFromInput(name){
+  let stock = 0;
+  inputDT.rows().every(function(){ const d=this.data(); if(String(d[2]).trim()===String(name).trim()) stock += parseFloat(d[6]||0); });
+  outputDT.rows().every(function(){ const d=this.data(); if(String(d[2]).trim()===String(name).trim()) stock -= parseFloat(d[6]||0); });
+  return stock;
+}
+
+/* update preview summary */
+function updatePreviewSummary(inputRows, expectedCols, selector){
+  let totalQty=0, totalAmount=0;
+  inputRows.forEach(r=>{
+    const qty = parseFloat(r[5]||r[4]||0); const amt = parseFloat(r[7]||0);
+    totalQty += isNaN(qty)?0:qty; totalAmount += isNaN(amt)?0:amt;
+  });
+  $(selector).html(`ចំនួនសរុប: ${totalQty} | ទឹកប្រាក់សរុប: ${totalAmount} (${toKhmerWords(totalAmount)})`);
+}
+
+/* inline actions */
+$('#inputTable tbody').on('click', '.delete-btn', function(){ if(confirm('លុប row?')){ inputDT.row($(this).parents('tr')).remove().draw(false); updateSummary(); } });
+$('#inputTable tbody').on('click', '.edit-btn', function(){ const row = inputDT.row($(this).parents('tr')).data(); $('#qName').val(row[2]); $('#qType').val(row[3]); $('#qQty').val(row[6]); $('#qPrice').val(row[7]); $('#quickModal').modal('show'); inputDT.row($(this).parents('tr')).remove().draw(false); });
+$('#inputTable tbody').on('click', '.approve-btn', function(){ const r = inputDT.row($(this).parents('tr')); const d = r.data(); d[10] = '<span class="status-approved">Approved</span>'; r.data(d).draw(false); updateSummary(); });
+
+$('#outputTable tbody').on('click', '.delete-btn', function(){ if(confirm('លុប row?')){ outputDT.row($(this).parents('tr')).remove().draw(false); updateSummary(); } });
+$('#outputTable tbody').on('click', '.edit-btn', function(){ const row = outputDT.row($(this).parents('tr')).data(); $('#pasteArea').val(row.slice(2,11).join('\t')); $('#pasteModalTitle').text('Edit Output Row'); pasteModal.show(); outputDT.row($(this).parents('tr')).remove().draw(false); });
+
+/* Quick add */
+$('#addQuickBtn').on('click', function(){ const obj={name:$('#qName').val()||'Item', type:$('#qType').val()||'Type', qty_doc:$('#qQty').val()||0, qty_real:$('#qQty').val()||0, unit_price:$('#qPrice').val()||0, unit:'pcs', batch:'', date:new Date().toISOString().slice(0,10)}; const idx=inputDT.rows().count()+1; const total=(parseFloat(obj.qty_real)||0)*(parseFloat(obj.unit_price)||0); inputDT.row.add(['', idx, obj.name, obj.type, obj.unit, obj.qty_doc, obj.qty_real, obj.unit_price, total, obj.batch, obj.date, `<button class="btn btn-sm btn-success approve-btn">Approve</button> <button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button>`]).draw(false); $('#quickModal').modal('hide'); updateSummary(); });
+
+/* selection - click row to toggle selected (but ignore button clicks) */
+$('#inputTable tbody').on('click','tr', function(e){ if($(e.target).is('button')||$(e.target).is('input')) return; $(this).toggleClass('selected'); });
+$('#outputTable tbody').on('click','tr', function(e){ if($(e.target).is('button')||$(e.target).is('input')) return; $(this).toggleClass('selected'); });
+
+/* Freeze selected rows - show in frozen box and mark frozen-row */
+function freezeSelected(tableDT, listId, boxId){
+  const indexes = tableDT.rows('.selected').indexes().toArray();
+  if(indexes.length===0){ alert('សូមជ្រើសរើសជួរ(s) សិន'); return; }
+  const list = document.getElementById(listId);
+  indexes.forEach(i=>{
+    const d = tableDT.row(i).data();
+    const label = document.createElement('div'); label.className='py-1'; label.innerHTML = `<small>• <strong>${sanitizeCell(d[2]||d[1]||'')}</strong> | qty: ${sanitizeCell(d[6]||d[5]||0)} | amount: ${sanitizeCell(d[8]||d[7]||0)}</small>`;
+    list.appendChild(label);
+    $(tableDT.row(i).node()).addClass('frozen-row').removeClass('selected');
+  });
+  document.getElementById(boxId).style.display='block';
+}
+
+$('#freezeSelectedInput').on('click', ()=> freezeSelected(inputDT,'frozenInputList','frozenInputBox'));
+$('#freezeSelectedOutput').on('click', ()=> freezeSelected(outputDT,'frozenOutputList','frozenOutputBox'));
+$('#unfreezeInputBtn').on('click', ()=> { document.getElementById('frozenInputList').innerHTML=''; document.getElementById('frozenInputBox').style.display='none'; inputDT.rows().nodes().to$().removeClass('frozen-row'); });
+$('#unfreezeOutputBtn').on('click', ()=> { document.getElementById('frozenOutputList').innerHTML=''; document.getElementById('frozenOutputBox').style.display='none'; outputDT.rows().nodes().to$().removeClass('frozen-row'); });
+
+/* Export CSV */
+function exportTableToCSV(tableDT, filename){
+  const rows=[];
+  tableDT.rows().every(function(){
+    const d=this.data();
+    const plain=d.map(cell=>{ try{ return $('<div>').html(cell).text(); }catch(e){ return cell; } });
+    rows.push(plain.join(','));
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+}
+$('#exportInputBtn').on('click', ()=> exportTableToCSV(inputDT,'Input_Report_v6.csv'));
+$('#exportOutputBtn').on('click', ()=> exportTableToCSV(outputDT,'Output_Report_v6.csv'));
+
+/* Preview All Summary */
+$('#previewAllBtn').on('click', function(){ updateSummary(); alert('Preview updated — scroll to summaries under each table.'); });
+
+/* Charts */
+let combinedChart=null, typeChart=null, budgetChart=null;
+function generateCharts(){
+  const monthLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const txCounts=new Array(12).fill(0);
+  inputDT.rows().every(function(){ const d=this.data(); const m=getMonthIndex(d[10]); if(m>=0) txCounts[m]++; });
+  outputDT.rows().every(function(){ const d=this.data(); const m=getMonthIndex(d[10]); if(m>=0) txCounts[m]++; });
+  const typeCounts={};
+  inputDT.rows().every(function(){ const d=this.data(); const t=(d[3]||'').toString(); if(t) typeCounts[t]=(typeCounts[t]||0)+ (parseFloat(d[6]||0)>0?1:0); });
+  const budgetByYear={};
+  inputDT.rows().every(function(){ const d=this.data(); const y=getYear(d[10])||'Unknown'; const amt=parseFloat(d[8]||0); budgetByYear[y]=(budgetByYear[y]||0)+amt; });
+
+  const ctx=document.getElementById('combinedChart').getContext('2d');
+  if(combinedChart) combinedChart.destroy();
+  combinedChart = new Chart(ctx,{type:'line',data:{labels:monthLabels,datasets:[{label:'ចំនួនប្រតិបត្តិការ (Input+Output)',data:txCounts,borderColor:'rgb(54,162,235)',tension:0.2,fill:false}]},options:{responsive:true,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}}});
+
+  const tctx=document.getElementById('typeChart').getContext('2d');
+  if(typeChart) typeChart.destroy();
+  typeChart = new Chart(tctx,{type:'bar',data:{labels:Object.keys(typeCounts),datasets:[{label:'ចំនួនតាមប្រភេទ',data:Object.values(typeCounts),backgroundColor:'rgba(255,99,132,0.6)'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+  const years=Object.keys(budgetByYear).sort();
+  const amounts=years.map(y=>budgetByYear[y]);
+  const bctx=document.getElementById('budgetChart').getContext('2d');
+  if(budgetChart) budgetChart.destroy();
+  budgetChart = new Chart(bctx,{type:'line',data:{labels:years,datasets:[{label:'ទឹកប្រាក់សរុប (Input) តាមឆ្នាំ',data:amounts,borderColor:'rgb(75,192,192)',tension:0.2,fill:false}]},options:{responsive:true,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}}});
+}
+
+/* helpers */
+function getMonthIndex(dateStr){
+  if(!dateStr) return -1;
+  const iso = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(iso) return parseInt(iso[2],10)-1;
+  const parts = dateStr.split(/[\/\-\.]/);
+  if(parts.length===3){ const p1 = parts[1]; return parseInt(p1,10)-1; }
+  return -1;
+}
+function getYear(dateStr){
+  if(!dateStr) return null;
+  const iso = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(iso) return iso[1];
+  const parts = dateStr.split(/[\/\-\.]/);
+  if(parts.length===3) return parts[0].length===4?parts[0]:parts[2];
+  return null;
+}
+
+$('#generateCharts').on('click', generateCharts);
+$('#downloadChartsData').on('click', function(){
+  // build same data and export as CSV
+  const monthLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const txCounts=new Array(12).fill(0);
+  inputDT.rows().every(function(){ const d=this.data(); const m=getMonthIndex(d[10]); if(m>=0) txCounts[m]++; });
+  outputDT.rows().every(function(){ const d=this.data(); const m=getMonthIndex(d[10]); if(m>=0) txCounts[m]++; });
+  const typeCounts={}; inputDT.rows().every(function(){ const d=this.data(); const t=d[3]||''; if(t) typeCounts[t]=(typeCounts[t]||0)+1; });
+  const budgetByYear={}; inputDT.rows().every(function(){ const d=this.data(); const y=getYear(d[10])||'Unknown'; const amt=parseFloat(d[8]||0); budgetByYear[y]=(budgetByYear[y]||0)+amt; });
+
+  let csv='Month,'+monthLabels.join(',')+'\n'; csv += 'Transactions,'+txCounts.join(',')+'\n\n';
+  csv += 'Type,Count\n'; Object.keys(typeCounts).forEach(k=> csv += `${k},${typeCounts[k]}\n`);
+  csv += '\nYear,Budget\n'; Object.keys(budgetByYear).forEach(y=> csv += `${y},${budgetByYear[y]}\n`);
+
+  const blob = new Blob([csv], {type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='charts_data_v6.csv'; a.click();
+});
+
+/* initial demo rows for quick testing */
+addSampleData();
+function addSampleData(){
+  inputDT.clear();
+  outputDT.clear();
+  addInputSample('សម្ភារៈ A','ចំណាយ','pcs',100,100,500,'INV001','2025-01-10');
+  addInputSample('សម្ភារៈ B','សម្ភារៈ','pack',50,50,1200,'INV002','2025-02-15');
+  addOutputSample('សម្ភារៈ A','pcs',100,20,20,500,'OUT001','2025-03-05');
+  updateSummary();
+}
+function addInputSample(name,type,unit,qty_doc,qty_real,unit_price,batch,date){
+  const idx=inputDT.rows().count()+1; const total=(parseFloat(qty_real)||0)*(parseFloat(unit_price)||0);
+  inputDT.row.add(['', idx, name, type, unit, qty_doc, qty_real, unit_price, total, batch, date, `<button class="btn btn-sm btn-success approve-btn">Approve</button> <button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button>`]).draw(false);
+}
+function addOutputSample(name,unit,stock,qty_req,qty_out,unit_price,batch,date){
+  const idx = outputDT.rows().count()+1; const total=(parseFloat(qty_out)||0)*(parseFloat(unit_price)||0);
+  outputDT.row.add(['', idx, name, unit, stock, qty_req, qty_out, unit_price, total, batch, date, `<button class="btn btn-sm btn-primary edit-btn">Edit</button> <button class="btn btn-sm btn-danger delete-btn">Delete</button>`]).draw(false);
+}
+
+</script>
+
+
+</body></html>
