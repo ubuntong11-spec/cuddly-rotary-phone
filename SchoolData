@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងសាលារៀន</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap');
+        body {
+            font-family: 'Battambang', sans-serif;
+        }
+        .sidebar {
+            transition: all 0.3s;
+        }
+        .sidebar.hidden {
+            margin-left: -256px;
+        }
+        .main-content {
+            margin-left: 256px;
+            transition: margin-left 0.3s;
+        }
+        .main-content.expanded {
+            margin-left: 0;
+        }
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .submenu.active {
+            max-height: 1000px;
+        }
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+        .tab-button {
+            padding: 12px 24px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .tab-button.active {
+            border-bottom-color: #2563eb;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full bg-white shadow-lg w-64 sidebar z-40">
+        <div class="flex flex-col h-full">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white text-2xl">
+                        🎓
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-800">ប្រព័ន្ធគ្រប់គ្រង</h1>
+                        <p class="text-xs text-gray-600">សាលារៀន</p>
+                    </div>
+                </div>
+            </div>
+
+```
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto p-4">
+            <div class="space-y-2">
+                <!-- Dashboard -->
+                <button onclick="showPage('dashboard')" class="menu-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <span class="text-xl">📊</span>
+                    <span class="font-medium">ផ្ទាំងគ្រប់គ្រង</span>
+                </button>
+
+                <!-- Settings -->
+                <div>
+                    <button onclick="toggleSubmenu('settings')" class="menu-item w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">⚙️</span>
+                            <span class="font-medium">ការកំណត់</span>
+                        </div>
+                        <span class="arrow">▼</span>
+                    </button>
+                    <div id="settings-submenu" class="submenu ml-4 mt-2 space-y-1">
+                        <button onclick="showPage('school-info')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100">
+                            <span>🏫</span>
+                            <span>ព័ត៌មានសាលា</span>
+                        </button>
+                        <button onclick="showPage('buildings')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100">
+                            <span>🏢</span>
+                            <span>អាគារ</span>
+                        </button>
+                        <button onclick="showPage('infrastructure')" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100">
+                            <span>🔧</span>
+                            <span>ហេដ្ឋារចនាសម្ព័ន្ធ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="p-4 border-t border-gray-200">
+            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                    A
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-sm text-gray-800">Admin</p>
+                    <p class="text-xs text-gray-600">admin@school.edu.kh</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div id="main-content" class="main-content">
+    <!-- Top Bar -->
+    <header class="bg-white shadow-sm sticky top-0 z-30">
+        <div class="flex items-center justify-between px-6 py-4">
+            <button onclick="toggleSidebar()" class="p-2 hover:bg-gray-100 rounded-lg">
+                <span class="text-2xl">☰</span>
+            </button>
+            <div class="flex items-center gap-4">
+                <button class="relative p-2 hover:bg-gray-100 rounded-lg">
+                    <span class="text-2xl">🔔</span>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="p-6">
+        <!-- Dashboard -->
+        <div id="dashboard-page" class="page-content">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">ផ្ទាំងគ្រប់គ្រង</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white text-2xl">
+                            🎓
+                        </div>
+                        <span class="text-green-600 text-sm font-medium">+12%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">322</h3>
+                    <p class="text-gray-600 text-sm">សិស្សសរុប</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center text-white text-2xl">
+                            👨‍🏫
+                        </div>
+                        <span class="text-green-600 text-sm font-medium">92%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">12</h3>
+                    <p class="text-gray-600 text-sm">គ្រូបង្រៀន</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-white text-2xl">
+                            📚
+                        </div>
+                        <span class="text-gray-600 text-sm font-medium">12 ថ្នាក់</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">8</h3>
+                    <p class="text-gray-600 text-sm">កម្រិតថ្នាក់</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center text-white text-2xl">
+                            👥
+                        </div>
+                        <span class="text-gray-600 text-sm font-medium">40%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">5</h3>
+                    <p class="text-gray-600 text-sm">បុគ្គលិក</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- School Info -->
+        <div id="school-info-page" class="page-content" style="display: none;">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">ព័ត៌មានសាលា</h2>
+                <button onclick="toggleEdit()" id="edit-button" class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                    <span>✏️</span>
+                    កែប្រែ
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-white rounded-lg shadow-sm mb-6">
+                <div class="flex border-b overflow-x-auto">
+                    <button onclick="showTab('general')" class="tab-button active" id="tab-general">ព័ត៌មានទូទៅ</button>
+                    <button onclick="showTab('location')" class="tab-button" id="tab-location">ទីតាំង</button>
+                    <button onclick="showTab('classes')" class="tab-button" id="tab-classes">ថ្នាក់រៀន</button>
+                    <button onclick="showTab('staff')" class="tab-button" id="tab-staff">បុគ្គលិក</button>
+                </div>
+            </div>
+
+            <!-- Tab: General Information -->
+            <div id="content-general" class="tab-content">
+                <!-- School Basic Info -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">ព័ត៌មានទូទៅ</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">លេខកូដសាលារៀន</label>
+                            <input type="text" value="01030401017" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះសាលារៀន</label>
+                            <input type="text" value="បឋមសិក្សា រោគ" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">កម្រិតថ្នាក់</label>
+                            <input type="text" value="បឋមសិក្សា និងមត្តេយ្យសិក្សា" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ឆ្នាំសិក្សា</label>
+                            <input type="text" value="2025-2026" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">វេនសិក្សា</label>
+                            <select class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                                <option selected>១វេន</option>
+                                <option>២វេន</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">គម្រោង</label>
+                            <input type="text" value="មិនមាន" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address Info -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">អាសយដ្ឋាន</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ឃុំ/សង្កាត់</label>
+                            <input type="text" value="ស្ពានស្រែង" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ស្រុក/ខណ្ឌ</label>
+                            <input type="text" value="ភ្នំស្រុក" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ខេត្ត/រាជធានី</label>
+                            <input type="text" value="បន្ទាយមានជ័យ" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">តំបន់</label>
+                            <input type="text" value="តំបន់ទី១" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Principal Info -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">ព័ត៌មាននាយកសាលា</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះនាយកសាលា</label>
+                            <input type="text" value="សុខ សារើន" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ភេទនាយកសាលា</label>
+                            <select class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                                <option>ប្រុស</option>
+                                <option selected>ស្រី</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">លេខទូរស័ព្ទនាយកសាលា</label>
+                            <input type="text" value="089663966" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Info -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                 <h3 class="text-lg font-bold text-gray-800 mb-4">ព័ត៌មានការឆ្លើយតប</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+               <!-- Created By -->
+               <div class="border-l-4 border-blue-500 pl-4">
+                   <p class="text-sm text-gray-600 mb-2">អ្នកបង្កើត</p>
+               <div class="flex items-center gap-3 mb-2">
+               <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                    T
+               </div>
+               <div>
+                   <p class="font-medium text-gray-800">tong un</p>
+                    <p class="text-xs text-gray-500">@ubuntong</p>
+                </div>
+               </div>
+                    <p class="text-sm text-gray-600">
+                    <span class="font-medium">ថ្ងៃបង្កើត:</span> 
+                    <span id="createdDate" class="text-gray-800"></span>
+                   </p>
+               </div>
+
+               <!-- Last Modified By -->
+               <div class="border-l-4 border-green-500 pl-4">
+                 <p class="text-sm text-gray-600 mb-2">អ្នកកែប្រែចុងក្រោយ</p>
+               <div class="flex items-center gap-3 mb-2">
+               <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold">
+                    T
+                </div>
+                <div>
+                    <p class="font-medium text-gray-800">tong un</p>
+                    <p class="text-xs text-gray-500">@ubuntong</p>
+                </div>
+               </div>
+               <p class="text-sm text-gray-600">
+                <span class="font-medium">ថ្ងៃកែប្រែចុងក្រោយ:</span> 
+                <span id="modifiedDate" class="text-gray-800"></span>
+              </p>
+            </div>
+          </div>
+
+            <!-- Status -->
+              <div id="status-container" class="mt-4 pt-4 border-t">
+                  <div class="flex items-center gap-2">
+                   <span class="text-sm font-medium text-gray-700">ស្ថានភាព:</span>
+                  <span id="status" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"></span>
+               </div>
+             </div>
+           </div>
+
+             <script>
+                function formatDateTime(date) {
+                // រៀបចំកាលបរិច្ឆេទម៉ោងរចនាប័ទ्मចម្អិតជាភាសាខ្មែរ
+                  const options = {
+                   year: 'numeric', month: 'long', day: 'numeric',
+                   hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+                   timeZone: 'Asia/Phnom_Penh'
+                   };
+                   return date.toLocaleString('km-KH', options);
+                }
+
+                // ជំនួសតម្លៃនេះដោយ logic របស់អ្នក ប្រសិនបើមានច្បាស់លាស់
+                 const isCompleted = true; // ឬ false ដើម្បីបង្ហាញមិនបានបញ្ចប់
+
+                 function updateActivityInfo() {
+                 const now = new Date();
+
+                  // បង្ហាញកាលបរិច្ឆេទបច្ចុប្បន្ននៅ createdDate និង modifiedDate
+                    document.getElementById('createdDate').textContent = formatDateTime(now);
+                    document.getElementById('modifiedDate').textContent = formatDateTime(now);
+
+                  // បង្ហាញ status តាម isCompleted
+                  const statusSpan = document.getElementById('status');
+                      if (isCompleted) {
+                      statusSpan.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800';
+                      statusSpan.innerHTML = '<span>✓</span> បានបញ្ចប់';
+                     } else {
+                      statusSpan.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800';
+                      statusSpan.innerHTML = '<span>✗</span> មិនបានបញ្ចប់';
+                   }
+                 }
+
+                // ដំណើរការកាលបរិច្ឆេទ និង status
+                      updateActivityInfo();
+                // Update រាល់ 1 នាទី (60000ms)
+                      setInterval(updateActivityInfo, 60000);
+                ;      
+              </script>
+            
+            </div>
+            <div>
+                <!-- Tab: Location -->
+                <div id="content-location" class="tab-content" style="display: none;">
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">ព័ត៌មានទីតាំង</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">រយៈទទឹង (Latitude)</label>
+                                <input type="text" id="lat-input" value="13.700029" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">រយៈបណ្ដោយ (Longitude)</label>
+                                <input type="text" id="lng-input" value="103.410761" class="school-input w-full px-4 py-2 border border-gray-300 rounded-lg" disabled>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <button onclick="getCurrentLocation()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                📍 ទទួលទីតាំងបច្ចុប្បន្ន
+                            </button>
+                        </div>
+                        <div id="map" class="rounded-lg border border-gray-300"></div>
+                    </div>
+                </div>
+
+                <!-- Tab: Classes -->
+                <div id="content-classes" class="tab-content" style="display: none;">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">ចំនួនថ្នាក់និងសិស្ស</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">កម្រិតថ្នាក់</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ចំនួនថ្នាក់</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">សិស្សសរុប</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">សិស្សស្រី</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">% ស្រី</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm">មត្តេយ្យកម្រិតទាប</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm">មត្តេយ្យកម្រិតមធ្យម</td>
+                                        <td class="px-4 py-3 text-center text-sm">1</td>
+                                        <td class="px-4 py-3 text-center text-sm">40</td>
+                                        <td class="px-4 py-3 text-center text-sm">25</td>
+                                        <td class="px-4 py-3 text-center text-sm">63%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm">មត្តេយ្យកម្រិតខ្ពស់</td>
+                                        <td class="px-4 py-3 text-center text-sm">1</td>
+                                        <td class="px-4 py-3 text-center text-sm">35</td>
+                                        <td class="px-4 py-3 text-center text-sm">20</td>
+                                        <td class="px-4 py-3 text-center text-sm">57%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 1</td>
+                                        <td class="px-4 py-3 text-center text-sm">1</td>
+                                        <td class="px-4 py-3 text-center text-sm">30</td>
+                                        <td class="px-4 py-3 text-center text-sm">14</td>
+                                        <td class="px-4 py-3 text-center text-sm">47%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 2</td>
+                                        <td class="px-4 py-3 text-center text-sm">2</td>
+                                        <td class="px-4 py-3 text-center text-sm">42</td>
+                                        <td class="px-4 py-3 text-center text-sm">22</td>
+                                        <td class="px-4 py-3 text-center text-sm">52%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 3</td>
+                                        <td class="px-4 py-3 text-center text-sm">2</td>
+                                        <td class="px-4 py-3 text-center text-sm">41</td>
+                                        <td class="px-4 py-3 text-center text-sm">22</td>
+                                        <td class="px-4 py-3 text-center text-sm">54%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 4</td>
+                                        <td class="px-4 py-3 text-center text-sm">2</td>
+                                        <td class="px-4 py-3 text-center text-sm">49</td>
+                                        <td class="px-4 py-3 text-center text-sm">23</td>
+                                        <td class="px-4 py-3 text-center text-sm">47%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 5</td>
+                                        <td class="px-4 py-3 text-center text-sm">2</td>
+                                        <td class="px-4 py-3 text-center text-sm">50</td>
+                                        <td class="px-4 py-3 text-center text-sm">23</td>
+                                        <td class="px-4 py-3 text-center text-sm">46%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm font-medium">ថ្នាក់ទី 6</td>
+                                        <td class="px-4 py-3 text-center text-sm">1</td>
+                                        <td class="px-4 py-3 text-center text-sm">35</td>
+                                        <td class="px-4 py-3 text-center text-sm">17</td>
+                                        <td class="px-4 py-3 text-center text-sm">49%</td>
+                                    </tr>
+                                    <tr class="bg-blue-50 font-bold">
+                                        <td class="px-4 py-3 text-sm">សរុប</td>
+                                        <td class="px-4 py-3 text-center text-sm">12</td>
+                                        <td class="px-4 py-3 text-center text-sm">322</td>
+                                        <td class="px-4 py-3 text-center text-sm">166</td>
+                                        <td class="px-4 py-3 text-center text-sm">52%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Staff -->
+                <div id="content-staff" class="tab-content" style="display: none;">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">បុគ្គលិក និង គ្រូបង្រៀន</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ល.រ</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ប្រភេទ</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">សរុប</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ស្រី</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ប្រុស</th>
+                                        <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">% ស្រី</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr class="bg-gray-100">
+                                        <td colspan="6" class="px-4 py-2 text-sm font-bold">១. បុគ្គលិកមិនបង្រៀន</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">1</td>
+                                        <td class="px-4 py-3 text-sm">បុគ្គលិកមិនបង្រៀន</td>
+                                        <td class="px-4 py-3 text-center text-sm">5</td>
+                                        <td class="px-4 py-3 text-center text-sm">2</td>
+                                        <td class="px-4 py-3 text-center text-sm">3</td>
+                                        <td class="px-4 py-3 text-center text-sm">40%</td>
+                                    </tr>
+                                    <tr class="bg-gray-100">
+                                        <td colspan="6" class="px-4 py-2 text-sm font-bold">២. បុគ្គលិកបង្រៀន</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">2</td>
+                                        <td class="px-4 py-3 text-sm">គ្រូបង្រៀនក្របខណ្ឌ</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">3</td>
+                                        <td class="px-4 py-3 text-sm">គ្រូបង្រៀនកិច្ចសន្យា</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">4</td>
+                                        <td class="px-4 py-3 text-sm">គ្រូបង្រៀនផ្អែកលើកិច្ចព្រមព្រៀង</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0%</td>
+                                    </tr>
+                                    <tr class="bg-gray-100">
+                                        <td colspan="6" class="px-4 py-2 text-sm font-bold">៣. គ្រូបង្រៀន២ថ្នាក់២ពេល និងថ្នាក់គួប</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">5</td>
+                                        <td class="px-4 py-3 text-sm">គ្រូបង្រៀនពីរថ្នាក់ពីរពេល</td>
+                                        <td class="px-4 py-3 text-center text-sm">12</td>
+                                        <td class="px-4 py-3 text-center text-sm">11</td>
+                                        <td class="px-4 py-3 text-center text-sm">1</td>
+                                        <td class="px-4 py-3 text-center text-sm">92%</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 text-sm text-center">6</td>
+                                        <td class="px-4 py-3 text-sm">គ្រូបង្រៀនថ្នាក់គួប</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0</td>
+                                        <td class="px-4 py-3 text-center text-sm">0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infrastructure -->
+            <div id="infrastructure-page" class="page-content" style="display: none;">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">ហេដ្ឋារចនាសម្ព័ន្ធ</h2>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ល.រ</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ប្រភេទហេដ្ឋារចនាសម្ព័ន្ធ</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">មាន/គ្មាន</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ដំណើរការ</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">1</td>
+                                    <td class="px-4 py-3 text-sm">បន្ទប់ពិសោធន៍</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">2</td>
+                                    <td class="px-4 py-3 text-sm">បណ្ណាល័យ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">3</td>
+                                    <td class="px-4 py-3 text-sm">បន្ទប់ប្រឹក្សាគរុកោសល្យ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">4</td>
+                                    <td class="px-4 py-3 text-sm">បន្ទប់កុំព្យូទ័រ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">5</td>
+                                    <td class="px-4 py-3 text-sm">រោងជាង</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">6</td>
+                                    <td class="px-4 py-3 text-sm">ទីលានកីឡា</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">7</td>
+                                    <td class="px-4 py-3 text-sm">សួនបំណិនជីវិត</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">8</td>
+                                    <td class="px-4 py-3 text-sm">កន្លែងកុមារលេង</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">9</td>
+                                    <td class="px-4 py-3 text-sm">បន្ទប់សុខភាព</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">10</td>
+                                    <td class="px-4 py-3 text-sm">របង-ខ្លោងទ្វារ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">11</td>
+                                    <td class="px-4 py-3 text-sm">បង្គន់អនាម័យ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">12</td>
+                                    <td class="px-4 py-3 text-sm">កន្លែងលាងដៃ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">13</td>
+                                    <td class="px-4 py-3 text-sm">បណ្តាញអគ្គិសនី</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">14</td>
+                                    <td class="px-4 py-3 text-sm">បណ្តាញអ៊ីនធើណេត</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ដំណើរការ</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm text-center">15</td>
+                                    <td class="px-4 py-3 text-sm">អាហារដ្ឋាន</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">គ្មាន</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-400">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buildings -->
+            <div id="buildings-page" class="page-content" style="display: none;">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">ព័ត៌មានអាគារ</h2>
+                    <button onclick="showBuildingModal()" class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        <span>➕</span>
+                        បន្ថែមអាគារ
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ឈ្មោះអាគារ</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ការប្រើប្រាស់</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ឆ្នាំសាងសង់</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">អ្នកឧបត្ថម្ភ</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ជាន់</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ប្រភេទសំណង់</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ទំហំ(បxទ)</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">បន្ទប់</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ជញ្ជាំង</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ដំបូល</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">ស្ថានភាព</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y" id="buildings-table-body">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm font-medium">អាគារ A</td>
+                                    <td class="px-4 py-3 text-sm">អាគារសិក្សា</td>
+                                    <td class="px-4 py-3 text-center text-sm">2015</td>
+                                    <td class="px-4 py-3 text-sm">រដ្ឋាភិបាល</td>
+                                    <td class="px-4 py-3 text-center text-sm">២</td>
+                                    <td class="px-4 py-3 text-sm">បេតុង</td>
+                                    <td class="px-4 py-3 text-center text-sm">8x40</td>
+                                    <td class="px-4 py-3 text-center text-sm">6</td>
+                                    <td class="px-4 py-3 text-sm">ល្អ</td>
+                                    <td class="px-4 py-3 text-sm">ល្អ</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">កំពុងប្រើ</span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <button onclick="viewBuilding(this)" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="មើល">
+                                                <span>👁️</span>
+                                            </button>
+                                            <button onclick="editBuilding(this)" class="p-2 text-green-600 hover:bg-green-50 rounded-lg" title="កែប្រែ">
+                                                <span>✏️</span>
+                                            </button>
+                                            <button onclick="deleteBuilding(this)" class="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="លុប">
+                                                <span>🗑️</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Building Modal -->
+            <div id="building-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-gray-800">បន្ថែមអាគារថ្មី</h3>
+                            <button onclick="closeBuildingModal()" class="text-gray-500 hover:text-gray-700">
+                                <span class="text-2xl">✕</span>
+                            </button>
+                        </div>
+                        
+                        <form id="building-form" onsubmit="addBuilding(event)" class="space-y-6">
+                            <!-- ព័ត៌មានមូលដ្ឋាន -->
+                            <div class="border-b pb-4">
+                                <h4 class="text-lg font-semibold text-gray-800 mb-4">ព័ត៌មានមូលដ្ឋាន</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះអាគារ <span class="text-red-500">*</span></label>
+                                        <input type="text" name="building_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="អាគារ A">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ការប្រើប្រាស់ <span class="text-red-500">*</span></label>
+                                        <select name="usage" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="">ជ្រើសរើស</option>
+                                            <option>អាគារសិក្សា</option>
+                                            <option>អាគារការិយាល័យ</option>
+                                            <option>អាគារបណ្ណាល័យ</option>
+                                            <option>អាគារកីឡា</option>
+                                            <option>អាគារមត្តេយ្យ</option>
+                                            <option>អាគារផ្សេងៗ</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ឆ្នាំសាងសង់ <span class="text-red-500">*</span></label>
+                                        <input type="number" name="year_built" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="2020" min="1900" max="2100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">អ្នកឧបត្ថម្ភ</label>
+                                        <input type="text" name="sponsor" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="រដ្ឋាភិបាល, អង្គការ...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- លក្ខណៈអាគារ -->
+                            <div class="border-b pb-4">
+                                <h4 class="text-lg font-semibold text-gray-800 mb-4">លក្ខណៈអាគារ</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ចំនួនជាន់ <span class="text-red-500">*</span></label>
+                                        <input type="number" name="floors" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="២" min="1" max="10">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ប្រភេទសំណង់ <span class="text-red-500">*</span></label>
+                                        <select name="building_type" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="">ជ្រើសរើស</option>
+                                            <option>បេតុង</option>
+                                            <option>ឈើ</option>
+                                            <option>លាយ</option>
+                                            <option>ផ្សេងៗ</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ចំនួនបន្ទប់ <span class="text-red-500">*</span></label>
+                                        <input type="number" name="rooms" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="6" min="1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ទំហំនិងតម្លៃ -->
+                            <div class="border-b pb-4">
+                                <h4 class="text-lg font-semibold text-gray-800 mb-4">ទំហំនិងតម្លៃ</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ទំហំប្រវែង (ម៉ែត្រ)</label>
+                                        <input type="number" name="length" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="40">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ទំហំទទឹង (ម៉ែត្រ)</label>
+                                        <input type="number" name="width" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="8">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">តម្លៃអគារ (រៀល)</label>
+                                        <input type="number" name="price" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="100000000">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">លេខបញ្ជីសុរិយោដី</label>
+                                        <input type="text" name="land_title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="បញ្ចូលលេខបញ្ជីសុរិយោដី">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ស្ថានភាព -->
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800 mb-4">ស្ថានភាព</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាពជញ្ជាំង <span class="text-red-500">*</span></label>
+                                        <select name="wall_condition" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="">ជ្រើសរើស</option>
+                                            <option>ល្អ</option>
+                                            <option>មធ្យម</option>
+                                            <option>ខូច</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាពដំបូល <span class="text-red-500">*</span></label>
+                                        <select name="roof_condition" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="">ជ្រើសរើស</option>
+                                            <option>ល្អ</option>
+                                            <option>មធ្យម</option>
+                                            <option>ខូច</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាព <span class="text-red-500">*</span></label>
+                                        <select name="status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                            <option value="">ជ្រើសរើស</option>
+                                            <option selected>កំពុងប្រើ</option>
+                                            <option>មិនប្រើ</option>
+                                            <option>កំពុងជួសជុល</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-end gap-3 pt-4 border-t">
+                                <button type="button" onclick="closeBuildingModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    បោះបង់
+                                </button>
+                                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                    💾 រក្សាទុក
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let map;
+        let marker;
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            
+            sidebar.classList.toggle('hidden');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleSubmenu(menuId) {
+            const submenu = document.getElementById(menuId + '-submenu');
+            submenu.classList.toggle('active');
+        }
+
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.style.display = 'none');
+            
+            const selectedPage = document.getElementById(pageId + '-page');
+            if (selectedPage) {
+                selectedPage.style.display = 'block';
+                
+                // Initialize map when location tab is shown
+                if (pageId === 'school-info') {
+                    setTimeout(() => {
+                        if (document.getElementById('content-location').style.display !== 'none') {
+                            initMap();
+                        }
+                    }, 100);
+                }
+            }
+
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.classList.remove('bg-blue-600', 'text-white');
+                item.classList.add('text-gray-700');
+            });
+        }
+
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.style.display = 'none');
+            
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('content-' + tabId).style.display = 'block';
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            if (tabId === 'location' && !map) {
+                setTimeout(initMap, 100);
+            }
+        }
+
+        function toggleEdit() {
+            const inputs = document.querySelectorAll('.school-input');
+            const editButton = document.getElementById('edit-button');
+            const isDisabled = inputs[0].disabled;
+            
+            inputs.forEach(input => {
+                input.disabled = !isDisabled;
+                if (!isDisabled) {
+                    input.classList.remove('bg-white');
+                    input.classList.add('bg-gray-50');
+                } else {
+                    input.classList.add('bg-white');
+                    input.classList.remove('bg-gray-50');
+                }
+            });
+            
+            if (isDisabled) {
+                editButton.innerHTML = '<span>💾</span> រក្សាទុក';
+                editButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                editButton.classList.add('bg-green-600', 'hover:bg-green-700');
+            } else {
+                editButton.innerHTML = '<span>✏️</span> កែប្រែ';
+                editButton.classList.remove('bg-green-600', 'hover:bg-green-700');
+                editButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                alert('ព័ត៌មានត្រូវបានរក្សាទុក!');
+            }
+        }
+
+        function initMap() {
+            if (map) return;
+            
+            const lat = parseFloat(document.getElementById('lat-input').value) || 13.700029;
+            const lng = parseFloat(document.getElementById('lng-input').value) || 103.410761;
+            
+            map = L.map('map').setView([lat, lng], 15);
+            
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '&copy; Esri'
+            }).addTo(map);
+            
+            marker = L.marker([lat, lng], {draggable: true}).addTo(map);
+            
+            marker.on('dragend', function(e) {
+                const position = marker.getLatLng();
+                document.getElementById('lat-input').value = position.lat.toFixed(6);
+                document.getElementById('lng-input').value = position.lng.toFixed(6);
+            });
+            
+            map.on('click', function(e) {
+                marker.setLatLng(e.latlng);
+                document.getElementById('lat-input').value = e.latlng.lat.toFixed(6);
+                document.getElementById('lng-input').value = e.latlng.lng.toFixed(6);
+            });
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    document.getElementById('lat-input').value = lat.toFixed(6);
+                    document.getElementById('lng-input').value = lng.toFixed(6);
+                    
+                    if (map) {
+                        map.setView([lat, lng], 15);
+                        marker.setLatLng([lat, lng]);
+                    }
+                    
+                    alert('✅ ទទួលទីតាំងបានជោគជ័យ!');
+                }, function(error) {
+                    alert('❌ មិនអាចទទួលទីតាំងបច្ចុប្បន្នបានទេ។ សូមពិនិត្យការកំណត់ទីតាំងរបស់អ្នក។');
+                });
+            } else {
+                alert('❌ Browser របស់អ្នកមិនគាំទ្រ Geolocation ទេ។');
+            }
+        }
+
+        // Building Management Functions
+        function showBuildingModal() {
+            document.getElementById('building-modal').classList.remove('hidden');
+        }
+
+        function closeBuildingModal() {
+            document.getElementById('building-modal').classList.add('hidden');
+            document.getElementById('building-form').reset();
+        }
+
+        function addBuilding(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const length = formData.get('length') || '-';
+            const width = formData.get('width') || '-';
+            const size = (length !== '-' && width !== '-') ? `${length}x${width}` : '-';
+            
+            const tbody = document.getElementById('buildings-table-body');
+            const newRow = document.createElement('tr');
+            newRow.className = 'hover:bg-gray-50';
+            
+            const statusColor = formData.get('status') === 'កំពុងប្រើ' ? 'green' : 
+                               formData.get('status') === 'កំពុងជួសជុល' ? 'yellow' : 'gray';
+            
+            newRow.innerHTML = `
+                <td class="px-4 py-3 text-sm font-medium">${formData.get('building_name')}</td>
+                <td class="px-4 py-3 text-sm">${formData.get('usage')}</td>
+                <td class="px-4 py-3 text-center text-sm">${formData.get('year_built')}</td>
+                <td class="px-4 py-3 text-sm">${formData.get('sponsor') || '-'}</td>
+                <td class="px-4 py-3 text-center text-sm">${formData.get('floors')}</td>
+                <td class="px-4 py-3 text-sm">${formData.get('building_type')}</td>
+                <td class="px-4 py-3 text-center text-sm">${size}</td>
+                <td class="px-4 py-3 text-center text-sm">${formData.get('rooms')}</td>
+                <td class="px-4 py-3 text-sm">${formData.get('wall_condition')}</td>
+                <td class="px-4 py-3 text-sm">${formData.get('roof_condition')}</td>
+                <td class="px-4 py-3 text-center">
+                    <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-${statusColor}-100 text-${statusColor}-800">${formData.get('status')}</span>
+                </td>
+                <td class="px-4 py-3">
+                    <div class="flex items-center justify-center gap-2">
+                        <button onclick="viewBuilding(this)" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="មើល">
+                            <span>👁️</span>
+                        </button>
+                        <button onclick="editBuilding(this)" class="p-2 text-green-600 hover:bg-green-50 rounded-lg" title="កែប្រែ">
+                            <span>✏️</span>
+                        </button>
+                        <button onclick="deleteBuilding(this)" class="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="លុប">
+                            <span>🗑️</span>
+                        </button>
+                    </div>
+                </td>
+            `;
+            
+            // Store full data in row
+            newRow.dataset.fullData = JSON.stringify(Object.fromEntries(formData));
+            
+            tbody.appendChild(newRow);
+            closeBuildingModal();
+            alert('✅ បានបន្ថែមអាគារថ្មីជោគជ័យ!');
+        }
+
+        function viewBuilding(button) {
+            const row = button.closest('tr');
+            const data = JSON.parse(row.dataset.fullData || '{}');
+            
+            let details = '📋 ព័ត៌មានលម្អិតអាគារ\n\n';
+            details += `ឈ្មោះអាគារ: ${data.building_name || '-'}\n`;
+            details += `ការប្រើប្រាស់: ${data.usage || '-'}\n`;
+            details += `ឆ្នាំសាងសង់: ${data.year_built || '-'}\n`;
+            details += `អ្នកឧបត្ថម្ភ: ${data.sponsor || '-'}\n`;
+            details += `ចំនួនជាន់: ${data.floors || '-'}\n`;
+            details += `ប្រភេទសំណង់: ${data.building_type || '-'}\n`;
+            details += `ទំហំ: ${data.length || '-'} x ${data.width || '-'} ម៉ែត្រ\n`;
+            details += `ចំនួនបន្ទប់: ${data.rooms || '-'}\n`;
+            details += `តម្លៃអគារ: ${data.price ? parseFloat(data.price).toLocaleString() : '-'} រៀល\n`;
+            details += `លេខបញ្ជីសុរិយោដី: ${data.land_title || '-'}\n`;
+            details += `ស្ថានភាពជញ្ជាំង: ${data.wall_condition || '-'}\n`;
+            details += `ស្ថានភាពដំបូល: ${data.roof_condition || '-'}\n`;
+            details += `ស្ថានភាព: ${data.status || '-'}`;
+            
+            alert(details);
+        }
+
+        function editBuilding(button) {
+            const row = button.closest('tr');
+            const data = JSON.parse(row.dataset.fullData || '{}');
+            
+            // Populate form with existing data
+            const form = document.getElementById('building-form');
+            Object.keys(data).forEach(key => {
+                const input = form.querySelector(`[name="${key}"]`);
+                if (input) input.value = data[key] || '';
+            });
+            
+            // Change modal title
+            document.querySelector('#building-modal h3').textContent = 'កែប្រែព័ត៌មានអាគារ';
+            
+            // Store row reference for update
+            form.dataset.editingRow = row.rowIndex;
+            
+            showBuildingModal();
+        }
+
+        function deleteBuilding(button) {
+            if (confirm('តើអ្នកពិតជាចង់លុបអាគារនេះមែនទេ?')) {
+                const row = button.closest('tr');
+                row.remove();
+                alert('✅ បានលុបអាគារជោគជ័យ!');
+            }
+        }
+    </script>
+</body>
+</html>
